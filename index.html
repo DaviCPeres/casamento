@@ -696,6 +696,7 @@ render();
           else throw 0;
         })
         .catch(function(){
+          if (R.action && !form._backup) { form._backup = 1; var fd = new FormData(); fd.append(R.nome, nome); fd.append(R.presenca, no ? R.nao : R.sim); fetch(R.action, {method:'POST', mode:'no-cors', body:fd}).catch(function(){}); }
           btns.forEach(function(b){ b.disabled = false; });
           ok.textContent = 'Não conseguimos confirmar o envio. Confira sua internet e toque de novo.';
         });
