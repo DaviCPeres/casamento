@@ -207,6 +207,12 @@ h1,h2,h3,.bal{text-wrap:balance}
 .smono span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:40px;color:var(--ink)}
 .sending p{margin:0;font-family:var(--serif);font-size:26px;color:var(--ink)}
 .sending small{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brown)}
+
+.evite{margin:6px 0 0;font-size:13px;color:var(--brown)}
+.swatch{display:flex;justify-content:space-between;gap:6px;margin:4px 0 0;max-width:300px}
+.swatch div{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+.swatch i{width:34px;height:34px;border-radius:50%;border:1.5px solid #B9AC98;box-sizing:border-box;display:block}
+.swatch span{font-size:11px;line-height:1.2;text-align:center;color:var(--brown)}
 </style>
 </head>
 <body class="locked">
@@ -272,6 +278,8 @@ h1,h2,h3,.bal{text-wrap:balance}
 <p class="eyebrow">Traje</p>
 <h3>Esporte fino</h3>
 <p>Noite de maio em Fortaleza é quente: tecidos leves são bem-vindos.</p>
+<p class="evite">Evite estas cores, reservadas à noiva e aos padrinhos:</p>
+<div class="swatch" role="list" aria-label="Cores para evitar"><div role="listitem"><i style="background:#FFFFFF"></i><span>Branco</span></div><div role="listitem"><i style="background:#F3EDE2"></i><span>Off-white</span></div><div role="listitem"><i style="background:#D6C09F"></i><span>Bege</span></div><div role="listitem"><i style="background:#1E2A4A"></i><span>Azul-marinho</span></div></div>
 </div>
 </div>
 </section>
