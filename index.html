@@ -680,17 +680,32 @@ render();
   tick(); setInterval(tick, 15000);
   document.getElementById('f').addEventListener('submit', function(e){
     e.preventDefault();
-    var no = e.submitter && e.submitter.value === 'nao';
-    var nome = this.nome.value.trim(); if(!nome) return;
-    var R = window.FORMS && FORMS.rsvp;
-    if (R && R.action) {
+    var form = this, no = e.submitter && e.submitter.value === 'nao';
+    var nome = form.nome.value.trim(); if(!nome) return;
+    var ok = document.getElementById('ok'), R = (window.FORMS && FORMS.rsvp) || {};
+    var btns = form.querySelectorAll('button');
+    function fim(msg){ form.style.display = 'none'; ok.textContent = msg; ok.style.display = 'block'; }
+    var agradece = no ? 'Que pena! Obrigado por nos avisar.' : 'Obrigado! Contamos com você.';
+    if (R.script) {
+      btns.forEach(function(b){ b.disabled = true; });
+      ok.textContent = 'Enviando…'; ok.style.display = 'block';
+      fetch(R.script, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({nome:nome, presenca: no ? 'nao' : 'sim'})})
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if (d && d.ok) fim(agradece + ' Sua resposta chegou até nós ✓');
+          else throw 0;
+        })
+        .catch(function(){
+          btns.forEach(function(b){ b.disabled = false; });
+          ok.textContent = 'Não conseguimos confirmar o envio. Confira sua internet e toque de novo.';
+        });
+      return;
+    }
+    if (R.action) {
       var fd = new FormData(); fd.append(R.nome, nome); fd.append(R.presenca, no ? R.nao : R.sim);
       fetch(R.action, {method:'POST', mode:'no-cors', body:fd}).catch(function(){});
     }
-    this.style.display = 'none';
-    var ok = document.getElementById('ok');
-    ok.textContent = no ? 'Que pena! Obrigado por nos avisar.' : 'Obrigado! Contamos com você.';
-    ok.style.display = 'block';
+    fim(agradece);
   });
   // Música + abertura
   var a=document.getElementById('audio'), btn=document.getElementById('music'), intro=document.getElementById('intro');
@@ -757,7 +772,7 @@ function fb(t,d){const a=document.createElement('textarea');a.value=t;a.setAttri
 <script>
 /* ===== Configuração dos formulários Google (preencher com os links do Davi) ===== */
 window.FORMS = {
-  rsvp:  { action: 'https://docs.google.com/forms/d/e/1FAIpQLSdVqIlRsHNJZ91GQXJ_6PpwLL7c2ITjoKkMfhMVXOpwMSvVAw/formResponse', nome: 'entry.699617246', presenca: 'entry.1911342273', sim: 'Sim, estarei lá', nao: 'Não poderei ir' },
+  rsvp:  { script: 'https://script.google.com/macros/s/AKfycbz0Ulcmqs-ERewqy8At9Wj8U9lxpzorr3fDy93bHDmozc-C3GONZKYMXmXo4mSZ8XrsUA/exec', action: 'https://docs.google.com/forms/d/e/1FAIpQLSdVqIlRsHNJZ91GQXJ_6PpwLL7c2ITjoKkMfhMVXOpwMSvVAw/formResponse', nome: 'entry.699617246', presenca: 'entry.1911342273', sim: 'Sim, estarei lá', nao: 'Não poderei ir' },
   mural: { action: 'https://docs.google.com/forms/d/e/1FAIpQLSeKHb-8vQPJ0E-OxTBbXYuU1XLbc5aIQyss4WiqFEMqksRhQw/formResponse', nome: 'entry.1319298424', recado: 'entry.601092201',
            csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSuWq2Urr6xXF-y5URHVq8UUplwKoCQdMTipcNnmsTZ43DsKI6cKykdf5WQFneqieYlXJF5XD4LIzvK/pub?gid=1604957444&single=true&output=csv' }
 };
