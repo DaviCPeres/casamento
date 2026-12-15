@@ -201,8 +201,10 @@ h1,h2,h3,.bal{text-wrap:balance}
 
 .sending{position:fixed;inset:0;z-index:80;background:rgba(243,233,218,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
 .sending.on{display:flex;animation:pxf .2s ease}
-.sending .ring{width:54px;height:54px;border-radius:50%;border:3px solid rgba(20,42,58,.15);border-top-color:var(--navy);animation:spin .9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
+.smono{position:relative;width:110px;height:110px}.smono svg{position:absolute;inset:0;width:100%;height:100%}
+.smono circle{fill:none;stroke:var(--navy);stroke-width:1.5;stroke-dasharray:330;animation:sdraw 1.8s ease-in-out infinite;transform:rotate(-90deg);transform-origin:50% 50%}
+@keyframes sdraw{0%{stroke-dashoffset:330}60%{stroke-dashoffset:0}100%{stroke-dashoffset:-330}}
+.smono span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:40px;color:var(--ink)}
 .sending p{margin:0;font-family:var(--serif);font-size:26px;color:var(--ink)}
 .sending small{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brown)}
 </style>
@@ -779,7 +781,7 @@ function fb(t,d){const a=document.createElement('textarea');a.value=t;a.setAttri
   });
 })();
 </script>
-<div class="sending" id="sending" role="alert" aria-live="assertive"><div class="ring"></div><p id="sendmsg">Enviando…</p><small>Não feche esta página</small></div>
+<div class="sending" id="sending" role="alert" aria-live="assertive"><div class="smono"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="52"/></svg><span>S/D</span></div><p id="sendmsg">Enviando…</p><small>Não feche esta página</small></div>
 <script>
 window.busy=function(on,msg){var s=document.getElementById('sending');if(msg)document.getElementById('sendmsg').textContent=msg;s.classList.toggle('on',!!on);window.onbeforeunload=on?function(){return 'Ainda estamos enviando';}:null;};
 </script>
