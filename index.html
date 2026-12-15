@@ -198,6 +198,13 @@ h1,h2,h3,.bal{text-wrap:balance}
 .rcd small{display:block;margin-top:10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--brown)}
 .mempty{text-align:center;color:var(--navy);font-size:15px;margin:0}
 .mmore{padding:12px 20px;border:1.5px solid var(--navy);background:transparent;color:var(--navy);font:400 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+
+.sending{position:fixed;inset:0;z-index:80;background:rgba(243,233,218,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+.sending.on{display:flex;animation:pxf .2s ease}
+.sending .ring{width:54px;height:54px;border-radius:50%;border:3px solid rgba(20,42,58,.15);border-top-color:var(--navy);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sending p{margin:0;font-family:var(--serif);font-size:26px;color:var(--ink)}
+.sending small{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brown)}
 </style>
 </head>
 <body class="locked">
@@ -688,14 +695,16 @@ render();
     var agradece = no ? 'Que pena! Obrigado por nos avisar.' : 'Obrigado! Contamos com você.';
     if (R.script) {
       btns.forEach(function(b){ b.disabled = true; });
-      ok.textContent = 'Enviando…'; ok.style.display = 'block';
+      busy(true, 'Enviando sua confirmação…');
       fetch(R.script, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({nome:nome, presenca: no ? 'nao' : 'sim'})})
         .then(function(r){ return r.json(); })
         .then(function(d){
+          busy(false);
           if (d && d.ok) fim(agradece + ' Sua resposta chegou até nós ✓');
           else throw 0;
         })
         .catch(function(){
+          busy(false); ok.style.display = 'block';
           if (R.action && !form._backup) { form._backup = 1; var fd = new FormData(); fd.append(R.nome, nome); fd.append(R.presenca, no ? R.nao : R.sim); fetch(R.action, {method:'POST', mode:'no-cors', body:fd}).catch(function(){}); }
           btns.forEach(function(b){ b.disabled = false; });
           ok.textContent = 'Não conseguimos confirmar o envio. Confira sua internet e toque de novo.';
@@ -770,6 +779,10 @@ function fb(t,d){const a=document.createElement('textarea');a.value=t;a.setAttri
   });
 })();
 </script>
+<div class="sending" id="sending" role="alert" aria-live="assertive"><div class="ring"></div><p id="sendmsg">Enviando…</p><small>Não feche esta página</small></div>
+<script>
+window.busy=function(on,msg){var s=document.getElementById('sending');if(msg)document.getElementById('sendmsg').textContent=msg;s.classList.toggle('on',!!on);window.onbeforeunload=on?function(){return 'Ainda estamos enviando';}:null;};
+</script>
 <script>
 /* ===== Configuração dos formulários Google (preencher com os links do Davi) ===== */
 window.FORMS = {
@@ -800,7 +813,13 @@ window.FORMS = {
     fetch(M.csv + (M.csv.indexOf('?')<0?'?':'&') + 't=' + Date.now()).then(function(r){return r.text()}).then(function(t){
       var rows = csv(t).slice(1).filter(function(r){return r[1] && r[2]}).map(function(r){return {nome:r[1].trim(), recado:r[2].trim()}});
       var seen = {}; rows.forEach(function(r){ seen[r.nome+'|'+r.recado]=1; });
-      local.forEach(function(r){ if(!seen[r.nome+'|'+r.recado]) rows.push(r); });
+      var agora = Date.now(), keep = [];
+      local.forEach(function(r){
+        var k = r.nome+'|'+r.recado;
+        if (seen[k]) return;                                   // já está na planilha
+        if (r.t && agora - r.t < 15*60000) { rows.push(r); keep.push(r); } // recém-enviado, a planilha ainda não atualizou
+      });
+      try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch(_){}
       all = rows.reverse(); render();
     }).catch(function(){ all = local.slice().reverse(); render(); });
   }
@@ -808,15 +827,15 @@ window.FORMS = {
   form.addEventListener('submit', function(e){
     e.preventDefault();
     var nome = form.nome.value.trim(), recado = form.recado.value.trim(); if(!nome || !recado) return;
-    var b = form.querySelector('button'); b.disabled = true;
+    var b = form.querySelector('button'); b.disabled = true; busy(true, 'Enviando seu recado…');
     var done = function(){
-      var l = mine(); l.push({nome:nome, recado:recado}); try { localStorage.setItem(KEY, JSON.stringify(l.slice(-20))); } catch(_){}
+      var l = mine(); l.push({nome:nome, recado:recado, t:Date.now()}); try { localStorage.setItem(KEY, JSON.stringify(l.slice(-20))); } catch(_){}
       all.unshift({nome:nome, recado:recado}); render();
-      form.reset(); b.disabled = false; ok.textContent = 'Obrigado pelo carinho, ' + nome.split(' ')[0] + '!';
+      busy(false); form.reset(); b.disabled = false; ok.textContent = 'Obrigado pelo carinho, ' + nome.split(' ')[0] + '!';
     };
     if (M.action) {
       var fd = new FormData(); fd.append(M.nome, nome); fd.append(M.recado, recado);
-      fetch(M.action, {method:'POST', mode:'no-cors', body:fd}).then(done, function(){ b.disabled=false; ok.textContent='Não conseguimos enviar agora. Confira sua internet e tente de novo.'; });
+      fetch(M.action, {method:'POST', mode:'no-cors', body:fd}).then(done, function(){ busy(false); b.disabled=false; ok.textContent='Não conseguimos enviar agora. Confira sua internet e tente de novo.'; });
     } else done();
   });
   load();
