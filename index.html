@@ -223,6 +223,7 @@ nav a{position:relative;transition:color .25s}
 nav a::after{content:"";position:absolute;left:12px;right:calc(12px + .16em);bottom:9px;height:3px;border-radius:3px;background:var(--kraft);transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
 @media (hover:hover){nav a:hover{color:var(--kraft)}nav a:hover::after{transform:scaleX(1)}}
 nav a:focus-visible{outline:none;color:var(--kraft)}nav a:focus-visible::after{transform:scaleX(1)}
+nav a[aria-current]{color:var(--kraft)}nav a[aria-current]::after{transform:scaleX(1)}
 @media (prefers-reduced-motion:reduce){nav a,nav a::after{transition:none}}
 /* o lugar em 3D */
 .lugar{position:relative;overflow:hidden}
@@ -240,6 +241,22 @@ nav a:focus-visible{outline:none;color:var(--kraft)}nav a:focus-visible::after{t
 .b3d-box.on .b3d-toque{display:none}
 .b3d-box.on .b3d-x{display:block!important}
 .b3d-abrir{align-self:center;margin-top:22px;padding:16px 26px;background:var(--cream);color:var(--navy);border:0;border-radius:2px;font:400 13px var(--sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+/* tulipas: brisa o tempo todo e, a cada 16 s, uma rajada de vento com pétalas na capa */
+.flor{overflow:visible;--w:1}.flor.tr,.flor.br{--w:-1}
+@keyframes tuA{from{transform:rotate(-2.2deg)}to{transform:rotate(3deg)}}
+@keyframes tuAb{from{transform:rotate(-2.5deg)}to{transform:rotate(3.5deg)}}
+.tu-all{animation:tuA 3s ease-in-out calc(var(--k)*-.8s) infinite alternate}
+.tu-n{animation:tuAb 3s ease-in-out calc(var(--k)*-.8s - 2.4s) infinite alternate}
+@keyframes tuC{0%,27.8%,100%{transform:rotate(0)}3.8%{transform:rotate(calc(var(--w)*var(--a)))}6.4%{transform:rotate(calc(var(--w)*var(--a)*.62))}9.4%{transform:rotate(calc(var(--w)*var(--a)*.95))}14.3%{transform:rotate(calc(var(--w)*var(--a)*-.42))}18.8%{transform:rotate(calc(var(--w)*var(--a)*.24))}23.3%{transform:rotate(calc(var(--w)*var(--a)*-.1))}}
+.tu-s,.tu-b,.tu-l{animation:tuC 16s ease-in-out calc(5s + var(--p)) infinite both}
+.s2{--a:9deg;--p:0s}.s0{--a:8deg;--p:.12s}.s1{--a:7deg;--p:.24s}.s3{--a:6deg;--p:.36s}
+.b2{--a:13deg;--p:.12s}.b0{--a:13deg;--p:.24s}.b1{--a:12deg;--p:.36s}.b3{--a:10deg;--p:.48s}
+.l0{--a:3deg;--p:.05s}.l1{--a:3.5deg;--p:.15s}.l2{--a:4deg;--p:.25s}
+.deco>i.petala.petala{position:absolute;left:70px;bottom:130px;width:13px;height:17px;border-radius:80% 10% 80% 30%;background:linear-gradient(140deg,#fff,#efe9df);opacity:0;z-index:0;pointer-events:none;animation:voa 16s linear 5s infinite both}
+.deco>i.petala.petala.p2{left:36px;bottom:95px;width:10px;height:13px;animation-delay:5.35s}.deco>i.petala.petala.p3{left:112px;bottom:84px;width:11px;height:14px;animation-delay:5.7s}
+@keyframes voa{0%,2.2%{opacity:0;transform:translate(0,0) rotate(0)}3.8%{opacity:.95}10.5%{transform:translate(110px,-70px) rotate(150deg)}17.3%{transform:translate(230px,-20px) rotate(290deg)}21.8%{opacity:.9}26.3%,100%{opacity:0;transform:translate(360px,110px) rotate(470deg)}}
+.deco.off .flor *,.deco.off>i.petala.petala{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.flor *,.deco>i.petala.petala{animation:none!important}}
 </style>
 </head>
 <body class="locked">
@@ -265,7 +282,7 @@ nav a:focus-visible{outline:none;color:var(--kraft)}nav a:focus-visible::after{t
 </ul>
 </nav>
 
-<header class="deco"><svg class="flor bl" aria-hidden="true"><use href="#tulL"/></svg><svg class="flor tr" aria-hidden="true"><use href="#tulL"/></svg>
+<header class="deco"><i class="petala" aria-hidden="true"></i><i class="petala p2" aria-hidden="true"></i><i class="petala p3" aria-hidden="true"></i><svg class="flor bl" aria-hidden="true"><use href="#tulL"/></svg><svg class="flor tr" aria-hidden="true"><use href="#tulL"/></svg>
 <div class="mono" aria-hidden="true"><span class="s">S</span><i></i><span class="d">D</span></div>
 <p class="eyebrow" style="color:var(--navy)">Vamos nos casar</p>
 <h1>Samilly <em class="amp">&amp;</em> Davi</h1>
@@ -5380,6 +5397,28 @@ window.busy=function(on,msg){var s=document.getElementById('sending');if(msg)doc
   });
   load();
 })();
+</script>
+<script>
+/* menu: destaca a seção que está na tela */
+(()=>{const ul=document.querySelector('nav ul'),its=[...ul.querySelectorAll('a[href^="#"]')].map(a=>({a,s:document.getElementById(a.hash.slice(1))})).filter(i=>i.s);let at=null,q=0;
+const up=()=>{q=0;const y=ul.getBoundingClientRect().bottom+innerHeight*.3;let n=null,top=-1e9;
+for(const i of its){const t=i.s.getBoundingClientRect().top;if(t<=y&&t>top){top=t;n=i}}
+if(n===at)return;if(at)at.a.removeAttribute('aria-current');at=n;if(n)n.a.setAttribute('aria-current','true');
+const r=n&&n.a.getBoundingClientRect(),u=ul.getBoundingClientRect();
+ul.scrollTo({left:n?ul.scrollLeft+r.left-u.left-(u.width-r.width)/2:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const go=()=>{if(!q)q=requestAnimationFrame(up)};
+addEventListener('scroll',go,{passive:true});addEventListener('resize',go);addEventListener('load',go);go()})();
+</script>
+<script>
+/* tulipas balançando */
+(()=>{const NS='http://www.w3.org/2000/svg',mk=(c,x,y)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class',c);g.style.transformOrigin=x+'px '+y+'px';return g};
+document.querySelectorAll('.flor').forEach((svg,k)=>{const u=svg.querySelector('use');if(!u)return;const s=document.querySelector(u.getAttribute('href'));if(!s)return;
+const c=[...s.children].map(e=>e.cloneNode(true)),P=[[80,92],[150,178],[25,152],[200,292]];if(c.length!==14)return;
+svg.setAttribute('viewBox',s.getAttribute('viewBox'));svg.style.setProperty('--k',k);const all=mk('tu-all',30,398);
+const leaf=(i,n)=>{const g=mk('tu-l l'+n,31,396);g.append(c[i],c[i+1]);return g};
+all.append(leaf(0,0));P.forEach((p,i)=>{const g=mk('tu-s s'+i,30,398),b=mk('tu-b b'+i,p[0],p[1]);const n=mk('tu-n',p[0],p[1]);n.append(c[6+i]);b.append(n);g.append(c[2+i],b);all.append(g)});all.append(leaf(10,1),leaf(12,2));
+u.replaceWith(all)});
+if('IntersectionObserver'in window){const o=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)),{rootMargin:'80px'});document.querySelectorAll('.deco').forEach(f=>o.observe(f))}})();
 </script>
 </body>
 </html>
