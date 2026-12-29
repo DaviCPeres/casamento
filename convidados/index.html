@@ -123,7 +123,8 @@ details.lix{margin-top:12px}details.lix summary{cursor:pointer;color:var(--navy)
 #fSenha label{font:600 20px Georgia,serif;color:var(--navy)}#fSenha input{flex:none;font-size:16px;padding:11px 14px}#fSenha .btn{padding:11px;font-size:16px}#fSenha p{margin:0;color:#b04a3a}#fSenha p:empty{display:none}
 .topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.nuvem{font-size:13px;color:var(--soft)}.nuvem.ok{color:#2e7d32}.nuvem.ruim{color:#b04a3a;font-weight:600}
 li.naovai .nm{color:#b04a3a;text-decoration:line-through}.pres.sim{color:#2e7d32;font-weight:600}.pres.nao{color:#b04a3a;font-weight:600}
-.cv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px;font-size:12px;color:var(--soft)}.cv b{font-size:15px;letter-spacing:1.5px;color:var(--navy)}
+.cv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px;font-size:12px;color:var(--soft)}.um{border-top:1px dashed var(--line);padding:8px 0 2px}.um:first-child{border-top:0;padding-top:0}.um .chips{min-height:0;margin-bottom:8px}
+.cv b{font-size:15px;letter-spacing:1.5px;color:var(--navy)}
 </style></head><body class="trancado">
 <header><h1>Davi & Samilly</h1><p>LISTA DE CONVIDADOS · 05.05.27</p>
 <div class="tabs"><button data-t="lista" class="on">Lista</button><button data-t="familias">Grupos e famílias</button><button data-t="mesas">Mesas</button></div></header>
@@ -178,10 +179,9 @@ li.naovai .nm{color:#b04a3a;text-decoration:line-through}.pres.sim{color:#2e7d32
  </div>
  <div class="card">
   <div class="sect">🏠 Famílias dentro dos grupos <span class="fistot" id="famTot"></span></div>
-  <p class="hint" style="margin-top:0">Crie a família no campo "+ nova família" do grupo e arraste as pessoas para ela (no celular: toque no nome e depois na caixa). Arrastar para outro grupo também muda o grupo da pessoa. <b>O nome da família e os nomes das pessoas aparecem no convite para quem digitar o código.</b></p>
+  <p class="hint" style="margin-top:0">Crie a família no campo "+ nova família" do grupo e arraste as pessoas para ela (no celular: toque no nome e depois na caixa). Arrastar para outro grupo também muda o grupo da pessoa. Quem fica sem família recebe um convite individual, com código próprio. <b>O nome da família e os nomes das pessoas aparecem no convite para quem digitar o código.</b></p>
   <input type="search" id="famQ" placeholder="Achar pessoa…" style="width:100%;max-width:360px">
  </div>
- <div class="warn hide" id="semCod"></div>
  <div id="famView"></div>
 </section>
 <section id="vMesas" class="hide">
@@ -223,7 +223,10 @@ const ativos=()=>S.pessoas.filter(p=>!p.rem);
 const conv=()=>ativos().filter(p=>p.l!=='Fornecedor');
 const nMesas=()=>Math.max(Math.ceil(conv().length/CAP),...conv().map(p=>p.mesa||0),1);
 const gById=id=>S.grupos.find(g=>g.id===id);
+const convById=id=>famById(id)||S.pessoas.find(p=>p.id===id);
 const famById=id=>S.familias.find(x=>x.id===id);
+// Convidado sem família recebe convite só dele, com código próprio.
+const indiv=p=>p.l!=='Fornecedor'&&!p.x&&!p.rem&&!famById(p.fam);
 const famsDe=gid=>S.familias.filter(x=>x.grupo===gid);
 function persist(sync){try{localStorage.setItem(KEY,JSON.stringify({S,BASE}))}catch(e){}if(!sync)agenda(1200)}
 function snap(){return JSON.stringify(S)}
@@ -291,17 +294,19 @@ function renderFam(){
   const A=ativos(),q=norm(($('famQ')||{}).value||'');
   const chip=p=>`<span class="chip ${p.l[0]} ${picked===p.id?'pick':''} ${q&&!norm(p.n+' '+(p.a||'')).includes(q)?'dim':''}" draggable="true" data-pid="${p.id}" title="${p.l}">${esc(p.n)}${p.a?` <span class="apl">(${esc(p.a)})</span>`:''}${p.k?' <span class="k">🧒</span>':''}</span>`;
   const ord=(a,b)=>a.n.localeCompare(b.n,'pt-BR');
-  const box=(gid,fm,ps)=>`<div class="fbox ${fm?'':'semfam'}" data-g="${gid}" data-f="${fm?fm.id:''}"><div class="fh">${fm?`<input value="${esc(fm.nome)}" data-fren="${fm.id}" title="Clique para renomear"><small>${ps.length}</small><button class="del" data-fdel="${fm.id}" title="Apagar família (as pessoas ficam no grupo)">×</button>`:`<span style="flex:1">${gid?'Sem família':'Pessoas sem grupo'}</span><small>${ps.length}</small>`}</div>${fm?`<label class="fis ${fm.fisico?'on':''}"><input type="checkbox" data-ffis="${fm.id}" ${fm.fisico?'checked':''}> Receberá convite físico</label><div class="cv"><label>Pode levar <select class="mini" data-fmais="${fm.id}">${[0,1,2,3].map(n=>`<option value="${n}" ${n===(fm.mais||0)?'selected':''}>${n?'mais '+n:'só os da lista'}</option>`).join('')}</select></label>${fm.cod?`<span>Código <b>${esc(fm.cod)}</b></span><button class="btn sm" data-flink="${esc(fm.cod)}" title="Copiar o link do convite desta família, para mandar no WhatsApp">Copiar link</button>`:'<span>Criando o código…</span>'}</div>`:''}<div class="chips">${ps.sort(ord).map(chip).join('')}</div></div>`;
+  const cv=(x,t)=>`<div class="cv"><label>Pode levar <select class="mini" data-fmais="${x.id}">${[0,1,2,3].map(n=>`<option value="${n}" ${n===(x.mais||0)?'selected':''}>${n?'mais '+n:t}</option>`).join('')}</select></label>${x.cod?`<span>Código <b>${esc(x.cod)}</b></span><button class="btn sm" data-flink="${esc(x.cod)}" title="Copiar o link deste convite, para mandar no WhatsApp">Copiar link</button>`:'<span>Criando o código…</span>'}</div>`;
+  const fis=x=>`<label class="fis ${x.fisico?'on':''}"><input type="checkbox" data-ffis="${x.id}" ${x.fisico?'checked':''}> Receberá convite físico</label>`;
+  const um=p=>{const ac=A.filter(x=>x.x&&x.de===p.id&&!famById(x.fam));return `<div class="um"><div class="chips">${chip(p)}${ac.map(chip).join('')}</div>${fis(p)}${cv(p,'ninguém')}</div>`};
+  const soltos=ps=>{const I=ps.filter(indiv),r=ps.filter(p=>!indiv(p)&&!(p.x&&I.some(q=>q.id===p.de)));return I.map(um).join('')+(r.length?`<div class="chips">${r.map(chip).join('')}</div>`:'')};
+  const box=(gid,fm,ps)=>`<div class="fbox ${fm?'':'semfam'}" data-g="${gid}" data-f="${fm?fm.id:''}"><div class="fh">${fm?`<input value="${esc(fm.nome)}" data-fren="${fm.id}" title="Clique para renomear"><small>${ps.length}</small><button class="del" data-fdel="${fm.id}" title="Apagar família (as pessoas ficam no grupo)">×</button>`:`<span style="flex:1">${gid?'Convites individuais':'Pessoas sem grupo'}</span><small>${ps.length}</small>`}</div>${fm?fis(fm)+cv(fm,'só os da lista')+`<div class="chips">${ps.sort(ord).map(chip).join('')}</div>`:`<div class="soltos">${soltos(ps.sort(ord))||'<div class="chips"></div>'}</div>`}</div>`;
   let h=S.grupos.map(g=>{const ms=A.filter(p=>p.grupo===g.id),fs=famsDe(g.id);
-    return `<div class="fgrp" style="--gc:${g.cor}"><h3><span class="gtag" style="background:${g.cor}"></span>${esc(g.nome)} <small>${ms.length} pessoa(s) · ${fs.length} família(s) · ${fs.filter(x=>x.fisico).length} convite(s) físico(s)</small><input data-fnew="${g.id}" placeholder="+ nova família (Enter)"></h3><div class="fboxes">`+
+    return `<div class="fgrp" style="--gc:${g.cor}"><h3><span class="gtag" style="background:${g.cor}"></span>${esc(g.nome)} <small>${ms.length} pessoa(s) · ${fs.length} família(s) · ${ms.filter(indiv).length} convite(s) individual(is) · ${fs.filter(x=>x.fisico).length+ms.filter(p=>indiv(p)&&p.fisico).length} físico(s)</small><input data-fnew="${g.id}" placeholder="+ nova família (Enter)"></h3><div class="fboxes">`+
       fs.map(fm=>box(g.id,fm,ms.filter(p=>p.fam===fm.id))).join('')+box(g.id,null,ms.filter(p=>!famById(p.fam)||famById(p.fam).grupo!==g.id))+`</div></div>`}).join('');
   const sem=A.filter(p=>!gById(p.grupo));
   h+=`<div class="fgrp"><h3>Sem grupo <small>${sem.length} pessoa(s)</small></h3><div class="fboxes" style="grid-template-columns:1fr">${box('',null,sem)}</div></div>`;
   if(!S.grupos.length)h=`<p class="hint">Ainda não há grupos. Crie o primeiro no campo "+ novo grupo" acima (por exemplo "Família do Davi" ou "Igreja").</p>`+h;
-  const tf=S.familias.filter(x=>x.fisico).length;
-  $('famTot').textContent=S.familias.length?`${S.familias.length} família(s) · ${tf} vão receber convite físico`:'';
-  const sf=A.filter(p=>p.l!=='Fornecedor'&&!famById(p.fam)).sort(ord);
-  $('semCod').classList.toggle('hide',!sf.length);$('semCod').textContent=sf.length?`${sf.length} pessoa(s) ainda sem família, e por isso sem código para confirmar: ${sf.map(p=>p.n).join(', ')}. Quem vai receber o convite sozinho também precisa de uma família só dele.`:'';
+  const ind=A.filter(indiv),tf=S.familias.filter(x=>x.fisico).length+ind.filter(p=>p.fisico).length;
+  $('famTot').textContent=S.familias.length?`${S.familias.length} família(s) + ${ind.length} individual(is) = ${S.familias.length+ind.length} convites · ${tf} físicos`:'';
   $('famView').innerHTML=h;
 }
 function moverFam(pid,g,fid){const p=P(pid);if(!p)return;if(p.grupo===g&&(p.fam||'')===fid)return;change(()=>{p.grupo=g;p.fam=fid})}
@@ -430,7 +435,7 @@ $('famQ').addEventListener('input',renderFam);
 vF.addEventListener('keydown',e=>{const t=e.target;
   if(t.dataset.fnew&&e.key==='Enter'){const n=t.value.trim();if(!n)return;const gid=t.dataset.fnew;change(()=>S.familias.push({id:'f'+nid(),nome:n,grupo:gid}),`Família "${n}" criada. Arraste as pessoas para ela.`);setTimeout(()=>{const i=vF.querySelector(`[data-fnew="${gid}"]`);i&&i.focus()},0)}
   else if(t.dataset.fren&&e.key==='Enter')t.blur();});
-vF.addEventListener('change',e=>{const fq=e.target.dataset.fmais;if(fq){change(()=>famById(fq).mais=+e.target.value);return}const fz=e.target.dataset.ffis;if(fz){const fm=famById(fz);change(()=>fm.fisico=e.target.checked);return}const id=e.target.dataset.fren;if(!id)return;const v=e.target.value.trim();if(v)change(()=>famById(id).nome=v)});
+vF.addEventListener('change',e=>{const fq=e.target.dataset.fmais;if(fq){change(()=>convById(fq).mais=+e.target.value);return}const fz=e.target.dataset.ffis;if(fz){const fm=convById(fz);change(()=>fm.fisico=e.target.checked);return}const id=e.target.dataset.fren;if(!id)return;const v=e.target.value.trim();if(v)change(()=>famById(id).nome=v)});
 vF.addEventListener('dragstart',e=>{const c=e.target.closest('.chip');if(c)e.dataTransfer.setData('text/plain',c.dataset.pid)});
 vF.addEventListener('dragover',e=>{const d=e.target.closest('.fbox');if(d){e.preventDefault();d.classList.add('drop')}});
 vF.addEventListener('dragleave',e=>{const d=e.target.closest('.fbox');if(d)d.classList.remove('drop')});
@@ -448,8 +453,8 @@ function marcaSalvo(){S.salvoEm=new Date().toISOString();persist();renderTop()}
 $('bSaveJ').onclick=()=>{marcaSalvo();const d={app:'convidados-davi-samilly',versao:2,salvoEm:S.salvoEm,salvoEmLocal:new Date(S.salvoEm).toLocaleString('pt-BR'),grupos:S.grupos,familias:S.familias,pessoas:S.pessoas,ignorados:S.ignorados||[],kidsV1:true};
   salvarArquivo(`convidados_${stamp()}.json`,new Blob([JSON.stringify(d,null,2)],{type:'application/json'}))};
 $('bSaveX').onclick=()=>{marcaSalvo();const ord=visibleAll();
-  const rows=ord.map(p=>({Nome:p.n,Apelido:p.a||'',Lado:p.l,Sexo:p.l==='Fornecedor'||!p.g?'':(p.g=='M'?'Homem':'Mulher'),Grupo:(gById(p.grupo)||{}).nome||'','Família':(famById(p.fam)||{}).nome||'','Convite físico':famById(p.fam)?(famById(p.fam).fisico?'Sim':'Não'):'',Mesa:p.l==='Fornecedor'||!p.mesa?'':p.mesa,Confirmou:p.c?'Sim':p.nv?'Não':'',Acompanhante:p.x?'Sim':'','Criança':p.k?'Sim':'',Paga:p.np?'Não':'Sim'}));
-  const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(rows,{header:['Nome','Apelido','Lado','Sexo','Grupo','Família','Convite físico','Mesa','Confirmou','Criança','Paga','Acompanhante']});ws['!cols']=[{wch:34},{wch:16},{wch:12},{wch:9},{wch:20},{wch:20},{wch:13},{wch:7},{wch:10},{wch:8},{wch:6}];XLSX.utils.book_append_sheet(wb,ws,'Convidados');
+  const rows=ord.map(p=>({Nome:p.n,Apelido:p.a||'',Lado:p.l,Sexo:p.l==='Fornecedor'||!p.g?'':(p.g=='M'?'Homem':'Mulher'),Grupo:(gById(p.grupo)||{}).nome||'','Família':(famById(p.fam)||{}).nome||'','Convite físico':famById(p.fam)?(famById(p.fam).fisico?'Sim':'Não'):indiv(p)?(p.fisico?'Sim':'Não'):'',Mesa:p.l==='Fornecedor'||!p.mesa?'':p.mesa,Confirmou:p.c?'Sim':p.nv?'Não':'',Acompanhante:p.x?'Sim':'','Código':p.cod&&indiv(p)?p.cod:(famById(p.fam)||{}).cod||'','Criança':p.k?'Sim':'',Paga:p.np?'Não':'Sim'}));
+  const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(rows,{header:['Nome','Apelido','Lado','Sexo','Grupo','Família','Convite físico','Mesa','Confirmou','Criança','Paga','Acompanhante','Código']});ws['!cols']=[{wch:34},{wch:16},{wch:12},{wch:9},{wch:20},{wch:20},{wch:13},{wch:7},{wch:10},{wch:8},{wch:6}];XLSX.utils.book_append_sheet(wb,ws,'Convidados');
   const mrows=[];for(let m=1;m<=nMesas();m++){const ps=conv().filter(p=>p.mesa===m);mrows.push({Mesa:m,Pessoas:ps.length,Nomes:ps.map(p=>p.n).join(', ')})}
   const ws2=XLSX.utils.json_to_sheet(mrows);ws2['!cols']=[{wch:6},{wch:8},{wch:120}];XLSX.utils.book_append_sheet(wb,ws2,'Mesas');
   const C=conv();const forn0=ativos().length-C.length;const info=[['Casamento Davi & Samilly · 05/05/2027'],['Salvo em',new Date(S.salvoEm).toLocaleString('pt-BR')],['Convidados',C.length],['Do Davi',C.filter(p=>p.l=='Davi').length],['Da Samilly',C.filter(p=>p.l=='Samilly').length],['Fornecedores',forn0],['Removidos (na lixeira)',S.pessoas.filter(p=>p.rem).length],['Homens',C.filter(p=>p.g=='M').length],['Mulheres',C.filter(p=>p.g=='F').length],['Crianças',C.filter(p=>p.k).length],['Pagantes no buffet (fornecedor = 0,5)',C.filter(p=>!p.np).length+ativos().filter(p=>p.l==='Fornecedor'&&!p.np).length*.5],['Confirmados',C.filter(p=>p.c).length],['Famílias',S.familias.length],['Convites físicos (famílias)',S.familias.filter(x=>x.fisico).length],['Mesas',nMesas()]];
@@ -463,7 +468,7 @@ $('fImp').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(f
 async function importarArquivo(file,origem){
   try{let novo;
     if(/\.json$/i.test(file.name)){const d=JSON.parse(await file.text());if(!Array.isArray(d.pessoas))throw 'sem lista de pessoas';
-      novo={kidsV1:true,ignorados:Array.isArray(d.ignorados)?d.ignorados:[],pessoas:d.pessoas.map(p=>({id:p.id||nid(),n:String(p.n||'').trim(),a:String(p.a||'').trim(),rem:+p.rem||undefined,l:LADOS.includes(p.l)?p.l:'Davi',g:p.g==='M'?'M':p.g==='F'?'F':'',c:!!p.c,nv:!!p.nv,x:!!p.x,k:!!p.k,np:!!p.np||undefined,grupo:p.grupo||'',fam:p.fam||'',mesa:+p.mesa||0})).filter(p=>p.n),grupos:Array.isArray(d.grupos)?d.grupos:[],familias:Array.isArray(d.familias)?d.familias:[],salvoEm:d.salvoEm||null}}
+      novo={kidsV1:true,ignorados:Array.isArray(d.ignorados)?d.ignorados:[],pessoas:d.pessoas.map(p=>({id:p.id||nid(),n:String(p.n||'').trim(),a:String(p.a||'').trim(),rem:+p.rem||undefined,l:LADOS.includes(p.l)?p.l:'Davi',g:p.g==='M'?'M':p.g==='F'?'F':'',c:!!p.c,nv:!!p.nv,x:!!p.x,mais:p.mais,fisico:p.fisico,cod:p.cod,de:p.de,k:!!p.k,np:!!p.np||undefined,grupo:p.grupo||'',fam:p.fam||'',mesa:+p.mesa||0})).filter(p=>p.n),grupos:Array.isArray(d.grupos)?d.grupos:[],familias:Array.isArray(d.familias)?d.familias:[],salvoEm:d.salvoEm||null}}
     else{const wb=XLSX.read(await file.arrayBuffer());const ws=wb.Sheets['Convidados']||wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{defval:''});const wsR=wb.Sheets['Removidos'];const rowsR=wsR?XLSX.utils.sheet_to_json(wsR,{defval:''}).map(r=>({...r,__rem:1})):[];
       const key=(r,...ks)=>{for(const k of Object.keys(r))if(ks.includes(norm(k).trim()))return r[k];return ''};
       const grupos=[];const gid=nome=>{nome=String(nome).trim();if(!nome)return '';let g=grupos.find(x=>x.nome===nome);if(!g){g={id:'g'+nid(),nome,cor:CORES[grupos.length%CORES.length]};grupos.push(g)}return g.id};
@@ -479,6 +484,7 @@ async function importarArquivo(file,origem){
       const mf=troca(novo.familias,S.familias,x=>x.grupo+'|'+x.nome);novo.pessoas.forEach(p=>{p.grupo=mg[p.grupo]||p.grupo;p.fam=mf[p.fam]||p.fam});
       troca(novo.pessoas,S.pessoas,p=>norm(p.n)+'|'+p.l+'|'+(p.fam||''));troca(novo.pessoas.filter(p=>!S.pessoas.some(q=>q.id===p.id)),S.pessoas.filter(q=>!novo.pessoas.some(p=>p.id===q.id)),p=>norm(p.n)+'|'+p.l);}
     novo.familias.forEach(x=>{const v=famById(x.id);if(v){x.mais=x.mais??v.mais;x.cod=v.cod||x.cod}});
+    novo.pessoas.forEach(x=>{const v=S.pessoas.find(p=>p.id===x.id);if(v){x.mais=x.mais??v.mais;x.fisico=x.fisico??v.fisico;x.de=x.de??v.de;x.cod=v.cod||x.cod}});
     change(()=>{S={...novo,salvoEm:S.salvoEm};sel=null},(origem||'Importado')+`: ${novo.pessoas.length} nomes de "${file.name}"`,true);
     return true;
   }catch(err){toast('Não consegui ler esse arquivo ('+err+')');return false}}
@@ -505,7 +511,7 @@ $('bPasta').onclick=async()=>{
 // ---- planilha Google: entrar com a senha e manter tudo igual nos dois lados
 // Este arquivo é público e não tem nenhum nome: a lista só chega depois da senha, conferida pelo Google.
 const API='https://script.google.com/macros/s/AKfycbx9-NMgAsqjV48U73ChTdZc4WMPMnDW7gm2oKRlpefFqBXzjHEsne2fb5LSUyhNNejE0w/exec', CHAVE='convidados-chave';
-const CAMPOS={pessoas:{n:'',a:'',l:'Davi',g:'',grupo:'',fam:'',c:false,nv:false,k:false,np:false,x:false,mesa:0,rem:0},familias:{nome:'',grupo:'',fisico:false,mais:0},grupos:{nome:'',cor:''}};
+const CAMPOS={pessoas:{n:'',a:'',l:'Davi',g:'',grupo:'',fam:'',c:false,nv:false,k:false,np:false,x:false,mesa:0,rem:0,mais:0,fisico:false,de:''},familias:{nome:'',grupo:'',fisico:false,mais:0},grupos:{nome:'',cor:''}};
 const vz=(x,k,pad)=>typeof pad==='boolean'?!!x[k]:typeof pad==='number'?+x[k]||0:String(x[k]??'').replace(/\s+/g,' ').trim();
 const copia=o=>JSON.parse(JSON.stringify(o));
 const soLista=o=>({pessoas:o.pessoas,familias:o.familias,grupos:o.grupos});
