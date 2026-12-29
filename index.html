@@ -62,7 +62,6 @@ form{display:flex;flex-direction:column;gap:14px;margin-top:8px}
 label{display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:400}
 input,select{font:inherit;font-size:16px;text-transform:none;letter-spacing:normal;padding:14px;border:1px solid #8A7356;background:var(--paper);border-radius:2px;color:var(--ink);width:100%}
 button{font:inherit;padding:16px;background:var(--navy);color:var(--cream);border:0;border-radius:2px;font-size:14px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
-#ok{display:none;font-family:var(--serif);font-size:26px;color:var(--ink)}
 
 .gifts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1040px;margin:28px auto 0}
 @media (min-width:760px){.gifts{grid-template-columns:repeat(4,1fr)}}
@@ -111,9 +110,28 @@ h1,h2,h3,.bal{text-wrap:balance}
 .umbrella{display:block;width:min(60vw,300px);height:auto;margin:-56px 0 0 auto;position:relative;pointer-events:none}
 #historia{padding-bottom:28px}
 @media (min-width:760px){.umbrella{width:320px;margin-right:max(0px,calc((100% - 1040px)/2))}}
-.rsvp-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.rsvp-btns button{padding:16px 8px;font-size:12px;letter-spacing:.14em}
-.rsvp-btns .no{background:transparent;color:var(--navy);border:1.5px solid var(--navy)}
+#rsvp [hidden]{display:none}
+#rsvp form{margin-top:0}
+.rs-txt{font-size:17px}
+.rs-peq{font-size:14px;color:var(--brown)}
+.rs-fam{font-size:32px;outline:none;overflow-wrap:anywhere}
+.rs-cod{align-items:center}
+.rs-cod input{max-width:240px;text-align:center;text-transform:uppercase;font-size:30px;letter-spacing:.3em;text-indent:.3em;padding:10px}
+.rs-p{display:flex;flex-direction:row;align-items:center;gap:14px;min-height:56px;padding:10px 4px;border-top:1px solid #D9C6A8;cursor:pointer;text-transform:none;letter-spacing:normal}
+#rslista .rs-p:last-child{border-bottom:1px solid #D9C6A8}
+.rs-p input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;padding:0;border:1.5px solid var(--navy);border-radius:4px;background:var(--paper);display:grid;place-items:center;cursor:pointer}
+.rs-p input::after{content:"";width:7px;height:14px;margin-top:-3px;border:solid var(--cream);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);opacity:0}
+.rs-p input:checked{background:var(--navy)}.rs-p input:checked::after{opacity:1}
+.rs-p input:focus-visible{outline:2px solid var(--brown);outline-offset:2px}
+.rs-p span{font-family:var(--serif);font-size:23px;line-height:1.15;color:var(--ink);overflow-wrap:anywhere}
+.rs-p input:not(:checked)+span{color:var(--brown);text-decoration:line-through;text-decoration-thickness:1px}
+#rsextras{display:flex;flex-direction:column;gap:12px}
+#rsextras:not(:empty){padding-top:4px}
+#rsvp .rs-lin{align-self:center;background:none;color:var(--navy);padding:12px;font-size:15px;letter-spacing:.02em;text-transform:none;text-decoration:underline;text-underline-offset:4px}
+#rsres{list-style:none;margin:0;padding:0;font-size:18px}
+#rsres li{padding:4px 0;overflow-wrap:anywhere}
+.rs-msg:empty{display:none}
+.rs-msg{font-size:16px;color:#9B2C1F}
 
 .pstack{position:relative;display:block;width:100%;max-width:420px;margin:0 auto;aspect-ratio:4/5.6;background:none;border:0;padding:0;cursor:pointer;font:inherit;letter-spacing:normal;text-transform:none}
 .pol{position:absolute;inset:6% 8% auto 8%;margin:0;background:#FFFDF8;padding:10px 10px 38px;border-radius:2px;box-shadow:0 10px 24px rgba(0,0,0,.35);transition:transform .5s ease}
@@ -382,11 +400,27 @@ section .tu-s,section .tu-b,section .tu-l{animation:tuC2 9s ease-in-out calc(1.2
 <p class="eyebrow">Confirme sua presença</p>
 <h2 style="font-size:clamp(30px,8vw,44px)">Até 05 de abril de 2027</h2>
 </div>
-<p id="ok" class="center" role="status">Obrigado! Contamos com você.</p>
-<form id="f">
-<label>Seu nome<input type="text" name="nome" autocomplete="name" required></label>
-<div class="rsvp-btns"><button type="submit" value="sim">Sim, estarei lá</button><button type="submit" value="nao" class="no">Não poderei ir</button></div>
+<form id="fcod">
+<p class="center rs-txt" id="rsaj">Digite o código que está escrito no seu convite.</p>
+<label class="rs-cod">Código do convite<input type="text" id="cod" name="codigo" maxlength="8" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" required></label>
+<button type="submit">Continuar</button>
+<p class="center rs-peq">Não achou o código? Peça para Davi ou Samilly.</p>
 </form>
+<form id="ffam" hidden novalidate>
+<h3 class="center rs-fam" id="rsfam" tabindex="-1"></h3>
+<p class="center rs-txt" id="rsperg"></p>
+<div id="rslista"></div>
+<div id="rsextras"></div>
+<button type="submit">Confirmar</button>
+<button type="button" class="rs-lin" id="rsoutro">Não é a minha família</button>
+</form>
+<div id="rsfim" class="center stack" hidden>
+<h3 class="rs-fam" id="rsobg" tabindex="-1"></h3>
+<ul id="rsres"></ul>
+<p class="rs-txt">Sua resposta chegou até nós ✓</p>
+<button type="button" class="rs-lin" id="rsmuda">Mudar a resposta</button>
+</div>
+<p id="ok" class="center rs-msg" role="alert"></p>
 </div>
 </section>
 
@@ -5229,38 +5263,6 @@ render();
     document.getElementById('mm').textContent = String(left%60).padStart(2,'0');
   }
   tick(); setInterval(tick, 15000);
-  document.getElementById('f').addEventListener('submit', function(e){
-    e.preventDefault();
-    var form = this, no = e.submitter && e.submitter.value === 'nao';
-    var nome = form.nome.value.trim(); if(!nome) return;
-    var ok = document.getElementById('ok'), R = (window.FORMS && FORMS.rsvp) || {};
-    var btns = form.querySelectorAll('button');
-    function fim(msg){ form.style.display = 'none'; ok.textContent = msg; ok.style.display = 'block'; }
-    var agradece = no ? 'Que pena! Obrigado por nos avisar.' : 'Obrigado! Contamos com você.';
-    if (R.script) {
-      btns.forEach(function(b){ b.disabled = true; });
-      busy(true, 'Enviando sua confirmação…');
-      fetch(R.script, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({nome:nome, presenca: no ? 'nao' : 'sim'})})
-        .then(function(r){ return r.json(); })
-        .then(function(d){
-          busy(false);
-          if (d && d.ok) fim(agradece + ' Sua resposta chegou até nós ✓');
-          else throw 0;
-        })
-        .catch(function(){
-          busy(false); ok.style.display = 'block';
-          if (R.action && !form._backup) { form._backup = 1; var fd = new FormData(); fd.append(R.nome, nome); fd.append(R.presenca, no ? R.nao : R.sim); fetch(R.action, {method:'POST', mode:'no-cors', body:fd}).catch(function(){}); }
-          btns.forEach(function(b){ b.disabled = false; });
-          ok.textContent = 'Não conseguimos confirmar o envio. Confira sua internet e toque de novo.';
-        });
-      return;
-    }
-    if (R.action) {
-      var fd = new FormData(); fd.append(R.nome, nome); fd.append(R.presenca, no ? R.nao : R.sim);
-      fetch(R.action, {method:'POST', mode:'no-cors', body:fd}).catch(function(){});
-    }
-    fim(agradece);
-  });
   // Música + abertura
   var a=document.getElementById('audio'), btn=document.getElementById('music'), intro=document.getElementById('intro');
   a.volume=0.8;
@@ -5320,7 +5322,7 @@ render();
 <script>
 /* ===== Configuração dos formulários Google (preencher com os links do Davi) ===== */
 window.FORMS = {
-  rsvp:  { script: 'https://script.google.com/macros/s/AKfycbz0Ulcmqs-ERewqy8At9Wj8U9lxpzorr3fDy93bHDmozc-C3GONZKYMXmXo4mSZ8XrsUA/exec', action: 'https://docs.google.com/forms/d/e/1FAIpQLSdVqIlRsHNJZ91GQXJ_6PpwLL7c2ITjoKkMfhMVXOpwMSvVAw/formResponse', nome: 'entry.699617246', presenca: 'entry.1911342273', sim: 'Sim, estarei lá', nao: 'Não poderei ir' },
+  rsvp:  { script: 'https://script.google.com/macros/s/AKfycbx9-NMgAsqjV48U73ChTdZc4WMPMnDW7gm2oKRlpefFqBXzjHEsne2fb5LSUyhNNejE0w/exec', action: 'https://docs.google.com/forms/d/e/1FAIpQLSdVqIlRsHNJZ91GQXJ_6PpwLL7c2ITjoKkMfhMVXOpwMSvVAw/formResponse', nome: 'entry.699617246', presenca: 'entry.1911342273', sim: 'Sim, estarei lá', nao: 'Não poderei ir' },
   mural: { action: 'https://docs.google.com/forms/d/e/1FAIpQLSeKHb-8vQPJ0E-OxTBbXYuU1XLbc5aIQyss4WiqFEMqksRhQw/formResponse', nome: 'entry.1319298424', recado: 'entry.601092201',
            csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSuWq2Urr6xXF-y5URHVq8UUplwKoCQdMTipcNnmsTZ43DsKI6cKykdf5WQFneqieYlXJF5XD4LIzvK/pub?gid=1604957444&single=true&output=csv' },
   presentes: { script: 'https://script.google.com/macros/s/AKfycbynjF5fzqMK905gxQr49pA3Z054vywU2jd9SdLzqmZKs6UAL7KeNQ7nZPOkOrUFSEmC/exec' }
@@ -5349,7 +5351,7 @@ let busy=0;
 B.addEventListener('click',()=>{if(busy)return;busy=1;setTimeout(()=>busy=0,1300);
  if(!W.classList.contains('open')){W.classList.add('untie');setTimeout(()=>{W.classList.add('open');A.classList.add('on');atualiza();T.textContent='Toque para fechar';B.setAttribute('aria-expanded','true')},600)}
  else{W.classList.remove('open');A.classList.remove('on');setTimeout(()=>{W.classList.remove('untie');T.textContent='Toque na caixa';B.setAttribute('aria-expanded','false')},700)}});
-const payBlock=v=>{const c=pay(v);return `${qr(c)}<div class="code">${c}</div><button type="button" class="cp">Copiar Pix copia e cola</button>${GS?`<form class="paid"><p class="note">Depois de pagar, conte para nós quem foi 💛</p><div class="fv"><label><input name="nome" autocomplete="name" maxlength="80" placeholder="Seu nome" aria-label="Seu nome" required></label><button type="submit">Já fiz o Pix</button></div><p class="err" role="status"></p></form>`:'<p class="note">Coloque seu nome na mensagem do Pix para sabermos quem foi 💛</p>'}`};
+const payBlock=v=>{const c=pay(v);return `${qr(c)}<div class="code">${c}</div><button type="button" class="cp">Copiar Pix copia e cola</button>${GS?`<form class="paid"><p class="note">Depois de pagar, conte para nós quem foi 💛</p><div class="fv"><label><input name="nome" autocomplete="name" maxlength="80" placeholder="Seu nome" aria-label="Seu nome" value="${esc(window.FAMILIA||'')}" required></label><button type="submit">Já fiz o Pix</button></div><p class="err" role="status"></p></form>`:'<p class="note">Coloque seu nome na mensagem do Pix para sabermos quem foi 💛</p>'}`};
 let atual=null;
 const open=h=>{P.innerHTML=`<div class="gcard"><button type="button" class="x" aria-label="Fechar">×</button>${h}</div>`;P.classList.add('on')};
 L.addEventListener('click',e=>{const t=e.target.closest('.g');if(!t)return;const i=+t.dataset.i;
@@ -5368,7 +5370,7 @@ L.addEventListener('click',e=>{const t=e.target.closest('.g');if(!t)return;const
 P.addEventListener('submit',e=>{const fm=e.target.closest('.paid');if(!fm)return;e.preventDefault();
  const nome=fm.nome.value.trim(),er=fm.querySelector('.err'),b=fm.querySelector('button');if(!nome||!atual)return;
  b.disabled=true;er.textContent='';busy_(true,'Avisando os noivos…');
- fetch(GS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...atual,nome})}).then(r=>r.json()).then(d=>{aplica(d);open(`<b>Obrigado, ${esc(nome.split(' ')[0])}!</b><span class="val">Seu presente foi anotado com muito carinho 💛</span>`)})
+ fetch(GS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...atual,nome})}).then(r=>r.json()).then(d=>{aplica(d);open(`<b>Obrigado, ${esc(nome===window.FAMILIA?nome:nome.split(' ')[0])}!</b><span class="val">Seu presente foi anotado com muito carinho 💛</span>`)})
  .catch(()=>{b.disabled=false;er.textContent='Não conseguimos anotar. Confira sua internet e toque de novo. Seu Pix não é afetado.'}).finally(()=>busy_(false))});
 const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),busy_=(on,m)=>window.busy(on,m);
 P.addEventListener('click',e=>{if(e.target===P||e.target.closest('.x'))P.classList.remove('on');
@@ -5416,6 +5418,100 @@ function fb(t,d){const a=document.createElement('textarea');a.value=t;a.setAttri
 <div class="sending" id="sending" role="alert" aria-live="assertive"><div class="smono"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="52"/></svg><span>S/D</span></div><p id="sendmsg">Enviando…</p><small>Não feche esta página</small></div>
 <script>
 window.busy=function(on,msg){var s=document.getElementById('sending');if(msg)document.getElementById('sendmsg').textContent=msg;s.classList.toggle('on',!!on);window.onbeforeunload=on?function(){return 'Ainda estamos enviando';}:null;};
+</script>
+<script>
+/* ===== Confirmação de presença por família =====
+   O convidado digita o código do convite (ou abre o link que já traz o código, …/casamento/#K7M4).
+   Os nomes vêm da planilha, nunca deste arquivo, que é público. */
+(function(){
+  var R = FORMS.rsvp, $ = function(i){ return document.getElementById(i); };
+  var fcod = $('fcod'), ffam = $('ffam'), fim = $('rsfim'), msg = $('ok'), fam = null, codigo = '';
+  var ERROS = {
+    codigo: 'Não encontramos esse código. Confira as letras e os números do convite.',
+    espere: 'Muitas tentativas agora há pouco. Espere alguns minutos e tente de novo.',
+    lista: 'A lista da sua família mudou. Digite o código de novo.',
+    extras: 'Há mais acompanhantes do que o convite permite.',
+    rede: 'Não conseguimos falar com a nossa lista. Confira sua internet e toque de novo.'
+  };
+  // Nome da família de quem já usou o código neste aparelho: a lista de presentes já sai com ele preenchido.
+  function lembra(n){ window.FAMILIA = n; try { n ? localStorage.setItem('familia', n) : localStorage.removeItem('familia'); } catch(_){} }
+  try { window.FAMILIA = localStorage.getItem('familia') || ''; } catch(_){ window.FAMILIA = ''; }
+  function limpa(c){ return String(c).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function pede(d){
+    if (R.demo) return R.demo(d);
+    return fetch(R.script, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(d)}).then(function(r){ return r.json(); });
+  }
+  function erro(e){ msg.textContent = ERROS[e] || ERROS.rede; }
+  function tela(t, foco){ [fcod, ffam, fim].forEach(function(x){ x.hidden = x !== t; }); msg.textContent = ''; if (foco) foco.focus({preventScroll:true}); }
+  function mostra(el){ var r = el.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * .7) scrollTo({top: scrollY + r.top - 90, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); }
+  function cria(t, texto, cl){ var e = document.createElement(t); if (texto) e.textContent = texto; if (cl) e.className = cl; return e; }
+
+  function buscar(c, sozinho){
+    codigo = limpa(c); msg.textContent = '';
+    if (!codigo) return;
+    if (sozinho) { $('cod').value = codigo; $('rsaj').textContent = 'Procurando o seu convite…'; }
+    else busy(true, 'Procurando seu convite…');
+    pede({acao:'buscar', codigo:codigo}).then(function(d){
+      if (!d.ok) throw d.erro;
+      fam = d; lembra(d.familia); monta(d.resposta); tela(ffam, sozinho ? null : $('rsfam')); if (!sozinho) mostra($('rsfam'));
+    }).catch(function(e){ erro(e); }).then(function(){
+      if (!sozinho) busy(false);
+      $('rsaj').textContent = 'Digite o código que está escrito no seu convite.';
+    });
+  }
+
+  function monta(resp){
+    var um = fam.convidados.length === 1, L = $('rslista'), X = $('rsextras');
+    $('rsfam').textContent = fam.familia;
+    $('rsperg').textContent = !resp ? (um ? 'Se você não puder ir, desmarque o seu nome.' : 'Desmarque quem não puder ir.') :
+      (um ? 'Você já respondeu.' : 'Vocês já responderam.') + ' Se algo mudou, é só trocar e confirmar de novo.';
+    $('rsoutro').textContent = um ? 'Não sou eu' : 'Não é a minha família';
+    L.textContent = ''; X.textContent = '';
+    fam.convidados.forEach(function(nome, i){
+      // Já vem marcado: quem não vai é desmarcado
+      var l = cria('label', '', 'rs-p'), c = cria('input');
+      c.type = 'checkbox'; c.name = 'p' + i; c.checked = !resp || resp.vao.indexOf(nome) >= 0;
+      l.append(c, cria('span', nome)); L.append(l);
+    });
+    if (fam.mais) {
+var qts = fam.mais === 1 ? 'mais 1 pessoa' : 'mais ' + fam.mais + ' pessoas', nm = fam.mais === 1 ? 'o nome dela' : 'os nomes';
+      X.append(cria('p', um ? 'Você pode levar ' + qts + '. Se for levar, escreva ' + nm + '.' : 'Vocês podem levar ' + qts + '. Se forem levar, escrevam ' + nm + '.', 'rs-txt'));
+      for (var i = 0; i < fam.mais; i++) {
+        var l = cria('label', fam.mais === 1 ? 'Nome do acompanhante' : 'Acompanhante ' + (i + 1)), n = cria('input');
+        n.type = 'text'; n.maxLength = 60; n.autocomplete = 'off'; n.value = resp && resp.extras[i] || ''; l.append(n); X.append(l);
+      }
+    }
+  }
+
+  fcod.addEventListener('submit', function(e){ e.preventDefault(); buscar($('cod').value); });
+  $('rsoutro').addEventListener('click', function(){ fam = null; lembra(''); $('cod').value = ''; tela(fcod, $('cod')); mostra(fcod); });
+  $('rsmuda').addEventListener('click', function(){ tela(ffam, $('rsfam')); mostra($('rsfam')); });
+
+  ffam.addEventListener('submit', function(e){
+    e.preventDefault();
+    var d = {acao:'confirmar', codigo:codigo, vao:[], nao:[], extras:[]};
+    fam.convidados.forEach(function(nome, i){ d[ffam.elements['p' + i].checked ? 'vao' : 'nao'].push(nome); });
+    $('rsextras').querySelectorAll('input').forEach(function(n){ var v = n.value.replace(/\s+/g, ' ').trim(); if (v) d.extras.push(v); });
+    msg.textContent = ''; busy(true, 'Enviando sua confirmação…');
+    pede(d).then(function(r){
+      busy(false);
+      if (!r.ok) throw r.erro;
+      fam.resposta = d;
+      monta(d); pronto(d);
+    }).catch(function(e){ busy(false); if (e === 'lista') tela(fcod); erro(e); });
+  });
+
+  function pronto(d){
+    var vai = d.vao.concat(d.extras), U = $('rsres'); U.textContent = '';
+    $('rsobg').textContent = vai.length ? 'Obrigado! Contamos com ' + (vai.length === 1 && fam.convidados.length === 1 ? 'você.' : 'vocês.') : 'Que pena! Obrigado por nos avisar.';
+    if (vai.length) U.append(cria('li', (vai.length === 1 ? 'Vai: ' : 'Vão: ') + vai.join(', ')));
+    if (d.nao.length) U.append(cria('li', (d.nao.length === 1 ? 'Não vai: ' : 'Não vão: ') + d.nao.join(', ')));
+    tela(fim, $('rsobg')); mostra($('rsobg'));
+  }
+
+  var h = limpa(location.hash);
+  if (/^#[A-Z0-9]{4}$/.test(location.hash) && /\d/.test(h)) buscar(h, true); // só maiúsculas com número: não confunde com os itens do menu
+})();
 </script>
 <script>
 (function(){
