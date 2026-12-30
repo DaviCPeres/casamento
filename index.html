@@ -878,7 +878,7 @@ B.addEventListener('click',()=>{if(busy)return;busy=1;setTimeout(()=>busy=0,1300
 // A caixa abre sozinha uma vez, depois de ficar um instante parada na tela (quem só passa por ela pelo menu não dispara). Se a pessoa tocar antes, vale o toque.
 if('IntersectionObserver'in window){let t;const o=new IntersectionObserver(es=>{clearTimeout(t);if(es[es.length-1].intersectionRatio>=.9)t=setTimeout(()=>B.click(),900)},{threshold:[0,.9],rootMargin:'0px 0px -12% 0px'});
  o.observe(B);B.addEventListener('click',()=>{clearTimeout(t);o.disconnect()})}
-const payBlock=v=>{const c=pay(v);return `${qr(c)}<div class="code">${c}</div><button type="button" class="cp">Copiar Pix copia e cola</button>${GS?`<form class="paid"><p class="note">Depois de pagar, conte para nós quem foi 💛</p><div class="fv"><label><input name="nome" autocomplete="name" maxlength="80" placeholder="Seu nome" aria-label="Seu nome" value="${esc(window.FAMILIA||'')}" required></label><button type="submit">Já fiz o Pix</button></div><p class="err" role="status"></p></form>`:'<p class="note">Coloque seu nome na mensagem do Pix para sabermos quem foi 💛</p>'}`};
+const payBlock=v=>{const c=pay(v);return `${qr(c)}<div class="code">${c}</div><button type="button" class="cp">Copiar Pix copia e cola</button>${GS?`<form class="paid"><p class="note">Depois de pagar, conte para nós quem foi 💛</p><div class="fv"><label><input name="nome" autocomplete="name" maxlength="80" placeholder="Seu nome" aria-label="Seu nome" value="${esc(window.CONVIDADOS||'')}" required></label><button type="submit">Já fiz o Pix</button></div><p class="err" role="status"></p></form>`:'<p class="note">Coloque seu nome na mensagem do Pix para sabermos quem foi 💛</p>'}`};
 let atual=null;
 const open=h=>{P.innerHTML=`<div class="gcard"><button type="button" class="x" aria-label="Fechar">×</button>${h}</div>`;P.classList.add('on')};
 L.addEventListener('click',e=>{const t=e.target.closest('.g');if(!t)return;const i=+t.dataset.i;
@@ -897,7 +897,7 @@ L.addEventListener('click',e=>{const t=e.target.closest('.g');if(!t)return;const
 P.addEventListener('submit',e=>{const fm=e.target.closest('.paid');if(!fm)return;e.preventDefault();
  const nome=fm.nome.value.trim(),er=fm.querySelector('.err'),b=fm.querySelector('button');if(!nome||!atual)return;
  b.disabled=true;er.textContent='';busy_(true,'Avisando os noivos…');
- fetch(GS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...atual,nome})}).then(r=>r.json()).then(d=>{aplica(d);open(`<b>Obrigado, ${esc(nome===window.FAMILIA?nome:nome.split(' ')[0])}!</b><span class="val">Seu presente foi anotado com muito carinho 💛</span>`)})
+ fetch(GS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...atual,nome})}).then(r=>r.json()).then(d=>{aplica(d);open(`<b>Obrigado, ${esc(nome===window.CONVIDADOS?nome:nome.split(' ')[0])}!</b><span class="val">Seu presente foi anotado com muito carinho 💛</span>`)})
  .catch(()=>{b.disabled=false;er.textContent='Não conseguimos anotar. Confira sua internet e toque de novo. Seu Pix não é afetado.'}).finally(()=>busy_(false))});
 const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),busy_=(on,m)=>window.busy(on,m);
 P.addEventListener('click',e=>{if(e.target===P||e.target.closest('.x'))P.classList.remove('on');
@@ -937,9 +937,11 @@ window.busy=function(on,msg){var s=document.getElementById('sending');if(msg)doc
     extras: 'Há mais acompanhantes do que o convite permite.',
     rede: 'Não conseguimos falar com a nossa lista. Confira sua internet e toque de novo.'
   };
-  // Nome da família de quem já usou o código neste aparelho: a lista de presentes já sai com ele preenchido.
-  function lembra(n){ window.FAMILIA = n; try { n ? localStorage.setItem('familia', n) : localStorage.removeItem('familia'); } catch(_){} }
-  try { window.FAMILIA = localStorage.getItem('familia') || ''; } catch(_){ window.FAMILIA = ''; }
+  // Nomes de quem já usou o código neste aparelho: a lista de presentes já sai com eles preenchidos.
+  // O nome da família é só para os noivos, nunca aparece aqui.
+  function lembra(l){ var n = l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]; if (n.length > 80) n = l[0] + ' e família';
+    window.CONVIDADOS = n; try { n ? localStorage.setItem('convidados', n) : localStorage.removeItem('convidados'); } catch(_){} }
+  try { localStorage.removeItem('familia'); window.CONVIDADOS = localStorage.getItem('convidados') || ''; } catch(_){ window.CONVIDADOS = ''; }
   function limpa(c){ return String(c).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
   function pede(d){
     if (R.demo) return R.demo(d);
@@ -957,7 +959,7 @@ window.busy=function(on,msg){var s=document.getElementById('sending');if(msg)doc
     else busy(true, 'Procurando seu convite…');
     pede({acao:'buscar', codigo:codigo}).then(function(d){
       if (!d.ok) throw d.erro;
-      fam = d; lembra(d.familia); monta(d.resposta); tela(ffam, sozinho ? null : $('rsfam')); if (!sozinho) mostra($('rsfam'));
+      fam = d; lembra(d.convidados); monta(d.resposta); tela(ffam, sozinho ? null : $('rsfam')); if (!sozinho) mostra($('rsfam'));
     }).catch(function(e){ erro(e); }).then(function(){
       if (!sozinho) busy(false);
       $('rsaj').textContent = 'Digite o código que está escrito no seu convite.';
@@ -966,7 +968,7 @@ window.busy=function(on,msg){var s=document.getElementById('sending');if(msg)doc
 
   function monta(resp){
     var um = fam.convidados.length === 1, L = $('rslista'), X = $('rsextras');
-    $('rsfam').textContent = fam.familia;
+    $('rsfam').textContent = um ? 'Você vai?' : 'Quem vai?';
     $('rsperg').textContent = !resp ? (um ? 'Se você não puder ir, desmarque o seu nome.' : 'Desmarque quem não puder ir.') :
       (um ? 'Você já respondeu.' : 'Vocês já responderam.') + ' Se algo mudou, é só trocar e confirmar de novo.';
     $('rsoutro').textContent = um ? 'Não sou eu' : 'Não é a minha família';
@@ -988,7 +990,7 @@ var qts = fam.mais === 1 ? 'mais 1 pessoa' : 'mais ' + fam.mais + ' pessoas', nm
   }
 
   fcod.addEventListener('submit', function(e){ e.preventDefault(); buscar($('cod').value); });
-  $('rsoutro').addEventListener('click', function(){ fam = null; lembra(''); $('cod').value = ''; tela(fcod, $('cod')); mostra(fcod); });
+  $('rsoutro').addEventListener('click', function(){ fam = null; lembra([]); $('cod').value = ''; tela(fcod, $('cod')); mostra(fcod); });
   $('rsmuda').addEventListener('click', function(){ tela(ffam, $('rsfam')); mostra($('rsfam')); });
 
   ffam.addEventListener('submit', function(e){
