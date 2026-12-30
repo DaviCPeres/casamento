@@ -352,7 +352,7 @@ section .tu-s,section .tu-b,section .tu-l{animation:tuC2 9s ease-in-out calc(1.2
 <div class="card">
 <p class="eyebrow">Quando</p>
 <h3>05 de maio, 19h30</h3>
-<p>Chegue 30 minutinhos antes: a cerimônia começa pontualmente às 19h30.</p>
+<p>Chegue 30 minutos antes: a cerimônia começa pontualmente às 19h30.</p>
 </div>
 <div class="card">
 <p class="eyebrow">Traje</p>
@@ -875,6 +875,9 @@ let busy=0;
 B.addEventListener('click',()=>{if(busy)return;busy=1;setTimeout(()=>busy=0,1300);
  if(!W.classList.contains('open')){W.classList.add('untie');setTimeout(()=>{W.classList.add('open');A.classList.add('on');atualiza();T.textContent='Toque para fechar';B.setAttribute('aria-expanded','true')},600)}
  else{W.classList.remove('open');A.classList.remove('on');setTimeout(()=>{W.classList.remove('untie');T.textContent='Toque na caixa';B.setAttribute('aria-expanded','false')},700)}});
+// A caixa abre sozinha uma vez, depois de ficar um instante parada na tela (quem só passa por ela pelo menu não dispara). Se a pessoa tocar antes, vale o toque.
+if('IntersectionObserver'in window){let t;const o=new IntersectionObserver(es=>{clearTimeout(t);if(es[es.length-1].intersectionRatio>=.9)t=setTimeout(()=>B.click(),900)},{threshold:[0,.9],rootMargin:'0px 0px -12% 0px'});
+ o.observe(B);B.addEventListener('click',()=>{clearTimeout(t);o.disconnect()})}
 const payBlock=v=>{const c=pay(v);return `${qr(c)}<div class="code">${c}</div><button type="button" class="cp">Copiar Pix copia e cola</button>${GS?`<form class="paid"><p class="note">Depois de pagar, conte para nós quem foi 💛</p><div class="fv"><label><input name="nome" autocomplete="name" maxlength="80" placeholder="Seu nome" aria-label="Seu nome" value="${esc(window.FAMILIA||'')}" required></label><button type="submit">Já fiz o Pix</button></div><p class="err" role="status"></p></form>`:'<p class="note">Coloque seu nome na mensagem do Pix para sabermos quem foi 💛</p>'}`};
 let atual=null;
 const open=h=>{P.innerHTML=`<div class="gcard"><button type="button" class="x" aria-label="Fechar">×</button>${h}</div>`;P.classList.add('on')};
